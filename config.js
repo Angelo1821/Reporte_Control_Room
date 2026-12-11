@@ -1,43 +1,45 @@
+ahora
+3 de 11
 // =====================================================================
 //  CONFIGURACIÓN DEL DASHBOARD  (este es el ÚNICO archivo que debes editar)
 //  Todo lo que está entre comillas "..." lo puedes cambiar.
 // =====================================================================
-
+ 
 window.CONFIG = {
-
+ 
   // Título que verán los supervisores arriba de la página
   titulo: "Disponibilidad y uso de la flota",
   subtitulo: "Control Room UG · Flota crítica",
-
+ 
   // ---- Conexión con Microsoft (pasos 3 y 4 de la guía) ----------------
   // "Id. de aplicación (cliente)" que copias de Microsoft Entra.
   // Si lo dejas vacío, la página funciona solo con el botón "Abrir archivo".
-  clientId: "",
-
+  clientId: "26f81e55-ade7-4b07-a6d2-ed5978bafab1",
+ 
   // "common"  = acepta cuenta personal (Outlook/Hotmail) y de empresa.
   // Para la empresa, TI te dará el "Id. de directorio (inquilino)": pégalo aquí.
-  tenant: "common",
-
+  tenant: "de0b43fd-828f-4d81-a9b6-7c9f98ffe8b9",
+ 
   // Vínculo para compartir del Excel en OneDrive o SharePoint
   // (en Excel: Compartir > Copiar vínculo).
-  vinculoExcel: "",
-
+  vinculoExcel: "PEGA-AQUI-EL-VINCULO-DEL-EXCEL",
+ 
   // Cada cuántos minutos se vuelve a leer el Excel mientras la página está abierta
   minutosActualizacion: 5,
-
+ 
   // ---- Cómo está armado el Excel ---------------------------------------
   hoja: "Rep.Diario",
   horasPorTurno: 12,
-
+ 
   // Colores: verde desde metaVerde, ámbar desde metaAmbar, rojo por debajo
   metaVerde: 0.70,
   metaAmbar: 0.50,
-
+ 
   // Cómo se calcula:
   //  "horas"    = igual que la fila amarilla FLOTA CRÍTICA del Excel (suma horas)
   //  "promedio" = como el dashboard anterior (promedio de turnos y de flotas)
   metodo: "horas",
-
+ 
   // ---- Flota crítica: grupos y códigos ---------------------------------
   // Para agregar o quitar un equipo, agrega o borra su código aquí.
   grupos: [
@@ -52,3 +54,4 @@ window.CONFIG = {
     { nombre: "Sprayer",     codigos: ["SSX002", "SSM004", "SSM006", "SSM007"] }
   ]
 };
+ 
