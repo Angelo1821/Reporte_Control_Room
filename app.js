@@ -371,7 +371,13 @@
   // ---------- Inicio ----------
   try {
     var guardado = JSON.parse(localStorage.getItem("ultimosDatos") || "null");
-    if (guardado && guardado.turnos) { datos = guardado; datos.origen = { tipo: "guardado" }; fecha = datos.fechas[datos.fechas.length - 1]; dibujar(); }
+    if (guardado && guardado.turnos) {
+      // Usa los grupos actuales de config.js (por si cambiaron desde que se guardaron los datos)
+      var grupoDe = {};
+      CFG.grupos.forEach(function (g) { g.codigos.forEach(function (c) { grupoDe[c] = g.nombre; }); });
+      guardado.turnos = guardado.turnos.filter(function (x) { return grupoDe[x.codigo]; });
+      guardado.turnos.forEach(function (x) { x.grupo = grupoDe[x.codigo]; });
+      datos = guardado; datos.origen = { tipo: "guardado" }; fecha = datos.fechas[datos.fechas.length - 1]; dibujar(); }
   } catch (e) { /* ignorar */ }
   iniciarMicrosoft().catch(function (e) { estado(e.message || String(e), true); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
