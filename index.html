@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flota crítica</title>
+  <!-- Para que se pueda instalar en la pantalla de inicio del celular -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Flota">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="fc">
+
+    <!-- Barra de conexión -->
+    <div class="fc-barra">
+      <span id="origen" class="fc-origen">Sin datos todavía</span>
+      <span class="fc-botones">
+        <button id="btnEntrar" class="fc-btn fc-btn-prin" hidden>Iniciar sesión con Microsoft</button>
+        <button id="btnActualizar" class="fc-btn">Actualizar</button>
+        <button id="btnArchivo" class="fc-btn">Abrir archivo</button>
+        <input type="file" id="archivo" accept=".xlsm,.xlsx" hidden>
+      </span>
+    </div>
+    <p id="estado" class="fc-estado"></p>
+
+    <!-- 1. Resumen -->
+    <header class="fc-hero">
+      <div class="fc-top">
+        <div>
+          <p class="fc-eyebrow" id="subtitulo">Control Room UG · Flota crítica</p>
+          <h1 class="fc-title" id="titulo">Disponibilidad y uso de la flota</h1>
+        </div>
+        <div class="fc-datebox">
+          <label for="fecha">Día del reporte</label>
+          <select id="fecha" class="fc-select"></select>
+        </div>
+      </div>
+      <p class="fc-lede" id="lede">Abre el Excel para ver los datos.</p>
+      <div class="fc-kpis">
+        <div class="fc-kpi"><div class="fc-kpi-label">Disponibilidad mecánica · Día</div><div class="fc-ring" data-k="dm_dia"></div><div class="fc-kpi-sub" id="deltaDm"></div></div>
+        <div class="fc-kpi"><div class="fc-kpi-label">Uso de lo disponible · Día</div><div class="fc-ring" data-k="uso_dia"></div><div class="fc-kpi-sub" id="deltaUso"></div></div>
+        <div class="fc-kpi"><div class="fc-kpi-label">Disponibilidad mecánica · Mes</div><div class="fc-ring" data-k="dm_mtd"></div><div class="fc-kpi-sub">Acumulado del mes</div></div>
+        <div class="fc-kpi"><div class="fc-kpi-label">Uso de lo disponible · Mes</div><div class="fc-ring" data-k="uso_mtd"></div><div class="fc-kpi-sub">Acumulado del mes</div></div>
+      </div>
+      <div class="fc-legend">
+        <span><span class="fc-dot ok"></span><span id="legOk">70% o más</span></span>
+        <span><span class="fc-dot warn"></span><span id="legWarn">50% a 70%</span></span>
+        <span><span class="fc-dot bad"></span><span id="legBad">menos de 50%</span></span>
+      </div>
+    </header>
+
+    <!-- 2. Por flota -->
+    <section class="fc-sec">
+      <h2>Por flota</h2>
+      <p class="fc-note">Toca una flota para ver sus equipos. Barra = el día elegido. Rayita = acumulado del mes. El borde de color sigue la disponibilidad del día.</p>
+      <div class="fc-groups" id="grupos"></div>
+      <div class="fc-card fc-detalle" id="detalle" hidden>
+        <div class="fc-top">
+          <div>
+            <h2 id="detalleTitulo">Equipos</h2>
+            <p class="fc-note">Ordenados del que más falla al que menos (disponibilidad del mes). Barra = el día elegido, rayita = el mes. La gráfica es su mes día por día: toca un punto para ver el valor.</p>
+          </div>
+          <button class="fc-btn" id="cerrarDetalle">✕ Cerrar</button>
+        </div>
+        <div class="fc-eqs" id="equipos"></div>
+      </div>
+    </section>
+
+    <!-- 3. Tendencia -->
+    <section class="fc-sec fc-card">
+      <div class="fc-top">
+        <div>
+          <h2>Tendencia del mes</h2>
+          <p class="fc-note">Disponibilidad y uso de lo disponible, día por día.</p>
+        </div>
+        <select id="grupoTendencia" class="fc-select" aria-label="Flota a graficar"></select>
+      </div>
+      <div class="fc-legend fc-legend-chart">
+        <span><span class="fc-dot dm"></span>Disponibilidad mecánica</span>
+        <span><span class="fc-dot uso"></span>Uso de lo disponible</span>
+      </div>
+      <div class="fc-chart" id="tendencia"></div>
+    </section>
+
+    <!-- 4. Ranking y paradas -->
+    <div class="fc-row2">
+      <section class="fc-sec fc-card">
+        <h2>Ranking de equipos</h2>
+        <p class="fc-note">Acumulado del mes hasta el día elegido, de mayor a menor. Los de abajo son los que hay que atacar.</p>
+        <div class="fc-toggle" role="group" aria-label="Ordenar por">
+          <button type="button" data-rank="uso" aria-pressed="true">Uso de lo disponible</button>
+          <button type="button" data-rank="dm" aria-pressed="false">Disponibilidad</button>
+        </div>
+        <div class="fc-scroll">
+          <table class="fc-rank">
+            <thead><tr><th>#</th><th>Equipo</th><th>Flota</th><th class="barcell" id="rankCab">Uso mes</th><th class="num">Día</th></tr></thead>
+            <tbody id="ranking"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="fc-sec fc-card">
+        <h2>Paradas del día</h2>
+        <p class="fc-note">Turnos con horas de parada en el día elegido, de la más larga a la más corta.</p>
+        <div class="fc-scroll"><div class="fc-stop" id="paradas"></div></div>
+      </section>
+    </div>
+
+    <details class="fc-foot">
+      <summary>Cómo se calculan los números</summary>
+      <p><b>Disponibilidad mecánica (DM)</b> = (12 h del turno − horas de parada) ÷ 12, por turno. El día promedia los turnos de día y noche de todos los equipos de la flota.</p>
+      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles (12 − parada), por turno. Un turno con 0 horas disponibles no entra en el promedio.</p>
+      <p><b>Mes</b> = promedio de los días del mes hasta el día elegido. <b>Flota crítica</b> = promedio de las flotas ponderado por el número de equipos de cada una, igual que la hoja Dashboard del Excel.</p>
+      <p>Datos de la hoja Rep.Diario del Excel de Control Room. Los equipos de cada flota se definen en config.js.</p>
+    </details>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="libs/xlsx.full.min.js"></script>
+  <script src="libs/msal-browser.min.js"></script>
+  <script src="calculo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

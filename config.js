@@ -1,0 +1,49 @@
+// =====================================================================
+//  CONFIGURACIÓN DEL DASHBOARD  (este es el ÚNICO archivo que debes editar)
+//  Todo lo que está entre comillas "..." lo puedes cambiar.
+// =====================================================================
+
+window.CONFIG = {
+
+  // Título que verán los supervisores arriba de la página
+  titulo: "Disponibilidad y uso de la flota",
+  subtitulo: "Control Room UG · Flota crítica",
+
+  // ---- Conexión con Microsoft (pasos 3 y 4 de la guía) ----------------
+  // "Id. de aplicación (cliente)" que copias de Microsoft Entra.
+  // Si lo dejas vacío, la página funciona solo con el botón "Abrir archivo".
+  clientId: "",
+
+  // "common"  = acepta cuenta personal (Outlook/Hotmail) y de empresa.
+  // Para la empresa, TI te dará el "Id. de directorio (inquilino)": pégalo aquí.
+  tenant: "common",
+
+  // Vínculo para compartir del Excel en OneDrive o SharePoint
+  // (en Excel: Compartir > Copiar vínculo).
+  vinculoExcel: "",
+
+  // Cada cuántos minutos se vuelve a leer el Excel mientras la página está abierta
+  minutosActualizacion: 5,
+
+  // ---- Cómo está armado el Excel ---------------------------------------
+  hoja: "Rep.Diario",
+  horasPorTurno: 12,
+
+  // Colores: verde desde metaVerde, ámbar desde metaAmbar, rojo por debajo
+  metaVerde: 0.70,
+  metaAmbar: 0.50,
+
+  // ---- Flota crítica: grupos y códigos ---------------------------------
+  // Para agregar o quitar un equipo, agrega o borra su código aquí.
+  grupos: [
+    { nombre: "Simba",       codigos: ["SIE001", "SIE002"] },
+    { nombre: "Jumbo",       codigos: ["JUE003", "JUE004", "JUE005", "JUE006", "JUE007"] },
+    { nombre: "Rock Scaler", codigos: ["SCM001", "SCM003"] },
+    { nombre: "Cabletec",    codigos: ["CAE001"] },
+    { nombre: "Bolter",      codigos: ["BOM002", "BOM005", "BOM006", "BOM007"] },
+    { nombre: "Scoop",       codigos: ["ULE002", "ULE003", "ULE004", "ULE007", "ULE008", "ULE009", "ULE010", "ULE011"] },
+    { nombre: "Minetruck",   codigos: ["UTE001", "UTE002", "UTE004", "UTE005", "UTE006", "UTE007", "UTE008", "UTE009", "UTE010"] },
+    { nombre: "Transmixer",  codigos: ["MIM006", "MIM007", "MIM008", "MIM009", "MIM010"] },
+    { nombre: "Sprayer",     codigos: ["SSX002", "SSM004", "SSM006", "SSM007"] }
+  ]
+};
