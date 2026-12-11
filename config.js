@@ -22,7 +22,7 @@ window.CONFIG = {
  
   // Vínculo para compartir del Excel en OneDrive o SharePoint
   // (en Excel: Compartir > Copiar vínculo).
-  vinculoExcel: "PEGA-AQUI-EL-VINCULO-DEL-EXCEL",
+  vinculoExcel: "https://perilyaltd-my.sharepoint.com/:x:/g/personal/ugcontrolroom_cormidom_com/cQrRPVPFkqXiRbNBFnNRfBUKEgUDzaI3EVjDPVHt-eqLs3TQhw",
  
   // Cada cuántos minutos se vuelve a leer el Excel mientras la página está abierta
   minutosActualizacion: 5,
