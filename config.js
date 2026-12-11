@@ -1,5 +1,3 @@
-ahora
-3 de 11
 // =====================================================================
 //  CONFIGURACIÓN DEL DASHBOARD  (este es el ÚNICO archivo que debes editar)
 //  Todo lo que está entre comillas "..." lo puedes cambiar.
