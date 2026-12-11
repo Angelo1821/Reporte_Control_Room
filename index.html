@@ -114,9 +114,9 @@
 
     <details class="fc-foot">
       <summary>Cómo se calculan los números</summary>
-      <p><b>Disponibilidad mecánica (DM)</b> = (12 h del turno − horas de parada) ÷ 12, por turno. El día promedia los turnos de día y noche de todos los equipos de la flota.</p>
-      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles (12 − parada), por turno. Un turno con 0 horas disponibles no entra en el promedio.</p>
-      <p><b>Mes</b> = promedio de los días del mes hasta el día elegido. <b>Flota crítica</b> = promedio de las flotas ponderado por el número de equipos de cada una, igual que la hoja Dashboard del Excel.</p>
+      <p><b>Disponibilidad mecánica (DM)</b> = horas disponibles ÷ horas del turno (12 h), donde horas disponibles = 12 − horas de parada.</p>
+      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles.</p>
+      <p>Para el día, el mes, cada flota y la flota crítica se <b>suman las horas</b> de todos los turnos y equipos que entran, igual que la fila amarilla FLOTA CRÍTICA del Excel. <b>Mes</b> = del día 1 hasta el día elegido.</p>
       <p>Datos de la hoja Rep.Diario del Excel de Control Room. Los equipos de cada flota se definen en config.js.</p>
     </details>
   </div>

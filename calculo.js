@@ -4,10 +4,10 @@
 //    Horas de parada = suma de (Return time − Down time)
 //    DM              = (12 − parada) ÷ 12
 //    Uso disponible  = horas operadas ÷ (12 − parada)   (si no hay horas disponibles, no cuenta)
-//  Día de un equipo o flota = promedio de sus turnos.
-//  Mes = promedio de los días hasta el día elegido.
-//  Flota crítica = promedio de las flotas ponderado por número de equipos
-//  (igual que la hoja Dashboard del Excel).
+//  Con metodo "horas" (config.js), igual que la fila amarilla FLOTA CRÍTICA del Excel:
+//    se suman las horas de todos los turnos (del día, o del mes hasta el día elegido).
+//  Con metodo "promedio": día = promedio de turnos, mes = promedio de días,
+//    flota crítica = promedio de flotas ponderado por número de equipos.
 // =====================================================================
 (function (raiz) {
   "use strict";
@@ -80,13 +80,20 @@
     var disp = x.horas - x.parada;
     return { dm: disp / x.horas, uso: disp > 0 ? x.operadas / disp : null };
   }
-  function indDeTurnos(lista) {
+  function indDeTurnos(lista, metodo) {
+    if (metodo === "horas") {
+      if (!lista.length) return { dm: null, uso: null };
+      var tot = 0, disp = 0, op = 0;
+      lista.forEach(function (x) { tot += x.horas; disp += x.horas - x.parada; op += x.operadas; });
+      return { dm: disp / tot, uso: disp > 0 ? op / disp : null };
+    }
     var i = lista.map(indTurno);
     return { dm: promedio(i.map(function (v) { return v.dm; })), uso: promedio(i.map(function (v) { return v.uso; })) };
   }
 
   // 2) Todo lo que muestra la página, para la fecha elegida
   function resumen(datos, fecha, config) {
+    var metodo = config.metodo === "horas" ? "horas" : "promedio";
     var orden = config.grupos.map(function (g) { return g.nombre; });
     var fechas = datos.fechas.filter(function (f) { return f <= fecha; });
     var turnos = datos.turnos.filter(function (x) { return x.fecha <= fecha; });
@@ -99,11 +106,16 @@
     });
     var listaEquipos = Object.keys(equipos).map(function (c) {
       var e = equipos[c];
-      e.serie = fechas.map(function (f) { var v = indDeTurnos(e.porFecha[f] || []); return { fecha: f, dm: v.dm, uso: v.uso }; });
+      e.serie = fechas.map(function (f) { var v = indDeTurnos(e.porFecha[f] || [], metodo); return { fecha: f, dm: v.dm, uso: v.uso }; });
       var hoy = e.serie[e.serie.length - 1] || {};
       e.dm_dia = hoy.dm; e.uso_dia = hoy.uso;
-      e.dm_mtd = promedio(e.serie.map(function (s) { return s.dm; }));
-      e.uso_mtd = promedio(e.serie.map(function (s) { return s.uso; }));
+      if (metodo === "horas") {
+        var mes = indDeTurnos(turnos.filter(function (x) { return x.codigo === c; }), metodo);
+        e.dm_mtd = mes.dm; e.uso_mtd = mes.uso;
+      } else {
+        e.dm_mtd = promedio(e.serie.map(function (s) { return s.dm; }));
+        e.uso_mtd = promedio(e.serie.map(function (s) { return s.uso; }));
+      }
       var delDia = e.porFecha[fecha] || [];
       e.parada_dia = delDia.reduce(function (s, x) { return s + x.parada; }, 0);
       e.comentario_dia = delDia.map(function (x) { return x.comentario; }).filter(Boolean).join(" | ");
@@ -116,21 +128,28 @@
       var delGrupo = turnos.filter(function (x) { return x.grupo === g; });
       var n = listaEquipos.filter(function (e) { return e.grupo === g; }).length;
       var serie = [], hist = [];
-      fechas.forEach(function (f) {
-        var v = indDeTurnos(delGrupo.filter(function (x) { return x.fecha === f; }));
-        hist.push(v);
-        serie.push({ fecha: f, dm_dia: v.dm, uso_dia: v.uso,
-                     dm_mtd: promedio(hist.map(function (h) { return h.dm; })), uso_mtd: promedio(hist.map(function (h) { return h.uso; })) });
-      });
+      serie = serieDe(delGrupo);
       return { grupo: g, equipos: n, serie: serie };
     }).filter(function (g) { return g.equipos > 0; });
+
+    function serieDe(lista) {
+      var out = [], hist = [];
+      fechas.forEach(function (f) {
+        var v = indDeTurnos(lista.filter(function (x) { return x.fecha === f; }), metodo), m;
+        hist.push(v);
+        if (metodo === "horas") m = indDeTurnos(lista.filter(function (x) { return x.fecha <= f; }), metodo);
+        else m = { dm: promedio(hist.map(function (h) { return h.dm; })), uso: promedio(hist.map(function (h) { return h.uso; })) };
+        out.push({ fecha: f, dm_dia: v.dm, uso_dia: v.uso, dm_mtd: m.dm, uso_mtd: m.uso });
+      });
+      return out;
+    }
 
     function ponderado(i, k) {
       var s = 0, w = 0;
       grupos.forEach(function (g) { var v = g.serie[i][k]; if (v != null) { s += v * g.equipos; w += g.equipos; } });
       return w ? s / w : null;
     }
-    var total = { grupo: TODA, equipos: listaEquipos.length, serie: fechas.map(function (f, i) {
+    var total = { grupo: TODA, equipos: listaEquipos.length, serie: metodo === "horas" ? serieDe(turnos) : fechas.map(function (f, i) {
       return { fecha: f, dm_dia: ponderado(i, "dm_dia"), uso_dia: ponderado(i, "uso_dia"), dm_mtd: ponderado(i, "dm_mtd"), uso_mtd: ponderado(i, "uso_mtd") };
     }) };
 

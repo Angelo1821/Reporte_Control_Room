@@ -33,6 +33,11 @@ window.CONFIG = {
   metaVerde: 0.70,
   metaAmbar: 0.50,
 
+  // Cómo se calcula:
+  //  "horas"    = igual que la fila amarilla FLOTA CRÍTICA del Excel (suma horas)
+  //  "promedio" = como el dashboard anterior (promedio de turnos y de flotas)
+  metodo: "horas",
+
   // ---- Flota crítica: grupos y códigos ---------------------------------
   // Para agregar o quitar un equipo, agrega o borra su código aquí.
   grupos: [
@@ -42,8 +47,8 @@ window.CONFIG = {
     { nombre: "Cabletec",    codigos: ["CAE001"] },
     { nombre: "Bolter",      codigos: ["BOM002", "BOM005", "BOM006", "BOM007"] },
     { nombre: "Scoop",       codigos: ["ULE002", "ULE003", "ULE004", "ULE007", "ULE008", "ULE009", "ULE010", "ULE011"] },
-    { nombre: "Minetruck",   codigos: ["UTE001", "UTE002", "UTE004", "UTE005", "UTE006", "UTE007", "UTE008", "UTE009", "UTE010"] },
-    { nombre: "Transmixer",  codigos: ["MIM006", "MIM007", "MIM008", "MIM009", "MIM010"] },
+    { nombre: "Camiones",    codigos: ["UTE001", "UTE002", "UTE004", "UTE005", "UTE006", "UTE007", "UTE008", "UTE009", "UTE010"] }, // TRC002 y TRC003 fuera: no reportan nada
+    { nombre: "Transmixer",  codigos: ["MIM005", "MIM006", "MIM007", "MIM008", "MIM009", "MIM010"] },
     { nombre: "Sprayer",     codigos: ["SSX002", "SSM004", "SSM006", "SSM007"] }
   ]
 };
