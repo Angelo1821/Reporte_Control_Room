@@ -2,8 +2,10 @@
 //  CÁLCULO: lee la hoja Rep.Diario y saca disponibilidad (DM) y uso.
 //  Por turno (igual que el Excel):
 //    Horas de parada = suma de (Return time − Down time)
-//    DM              = (12 − parada) ÷ 12
-//    Uso disponible  = horas operadas ÷ (12 − parada)   (si no hay horas disponibles, no cuenta)
+//    DM              = (H − parada) ÷ H        H = horas por turno (config.js, hoy 11)
+//    Uso disponible  = horas operadas ÷ (H − parada)   (si no hay horas disponibles, no cuenta)
+//    La parada de un turno nunca cuenta más de H horas.
+//    Turno en "Stand by" = Sí: cuenta para la DM pero NO entra en el uso.
 //  Con metodo "horas" (config.js), igual que la fila amarilla FLOTA CRÍTICA del Excel:
 //    se suman las horas de todos los turnos (del día, o del mes hasta el día elegido).
 //  Con metodo "promedio": día = promedio de turnos, mes = promedio de días,
@@ -26,7 +28,9 @@
 
   // 1) Excel -> lista de turnos (un registro por equipo, día y turno)
   function leerTurnos(filas, config) {
-    var horas = config.horasPorTurno || 12;
+    var horasBase = config.horasPorTurno || 12;
+    var cambio = config.cambioHoras;   // opcional: { desde: "2026-12-15", antes: 12 }
+    function horasDe(fecha) { return (cambio && cambio.desde && fecha < cambio.desde) ? cambio.antes : horasBase; }
     var grupoDe = {};
     config.grupos.forEach(function (g) { g.codigos.forEach(function (c) { grupoDe[c] = g.nombre; }); });
 
@@ -52,6 +56,7 @@
       for (var dia = 0; dia < numDias; dia++) {
         for (var t = 0; t < 2; t++) {
           var col = COL_PRIMER_TURNO + dia * 3 + t, parada = 0, comentarios = [], hayDatos = false;
+          var horas = horasDe(serialAFecha(inicio + dia));
           for (var n = 1; n <= 5; n++) {
             var baja = (bloque["down time " + n] || [])[col], vuelta = (bloque["return time " + n] || [])[col];
             if (esNumero(baja) && esNumero(vuelta) && vuelta >= baja) {
@@ -61,11 +66,12 @@
             }
           }
           var op = (bloque["daily operating hours"] || [])[col];
+          var sb = /^s/i.test(texto((bloque["stand by"] || [])[col]));
           if (esNumero(op) && op > 0) hayDatos = true;
           if (hayDatos && dia > ultimoDia) ultimoDia = dia;
           turnos.push({ dia: dia, fecha: serialAFecha(inicio + dia), codigo: codigo, equipo: nombre, grupo: grupoDe[codigo],
                         turno: t === 0 ? "Día" : "Noche", parada: Math.min(horas, parada),
-                        operadas: esNumero(op) ? op : 0, comentario: comentarios.join(" | "), horas: horas });
+                        operadas: esNumero(op) ? op : 0, comentario: comentarios.join(" | "), horas: horas, standby: sb });
         }
       }
     }
@@ -78,14 +84,17 @@
 
   function indTurno(x) {
     var disp = x.horas - x.parada;
-    return { dm: disp / x.horas, uso: disp > 0 ? x.operadas / disp : null };
+    return { dm: disp / x.horas, uso: (!x.standby && disp > 0) ? x.operadas / disp : null };
   }
   function indDeTurnos(lista, metodo) {
     if (metodo === "horas") {
       if (!lista.length) return { dm: null, uso: null };
-      var tot = 0, disp = 0, op = 0;
-      lista.forEach(function (x) { tot += x.horas; disp += x.horas - x.parada; op += x.operadas; });
-      return { dm: disp / tot, uso: disp > 0 ? op / disp : null };
+      var tot = 0, disp = 0, dispUso = 0, op = 0;
+      lista.forEach(function (x) {
+        tot += x.horas; disp += x.horas - x.parada;
+        if (!x.standby) { dispUso += x.horas - x.parada; op += x.operadas; }
+      });
+      return { dm: disp / tot, uso: dispUso > 0 ? op / dispUso : null };
     }
     var i = lista.map(indTurno);
     return { dm: promedio(i.map(function (v) { return v.dm; })), uso: promedio(i.map(function (v) { return v.uso; })) };
@@ -118,6 +127,8 @@
       }
       var delDia = e.porFecha[fecha] || [];
       e.parada_dia = delDia.reduce(function (s, x) { return s + x.parada; }, 0);
+      e.standby_dia = delDia.filter(function (x) { return x.standby; }).length;
+      e.standby_mes = turnos.filter(function (x) { return x.codigo === c && x.standby; }).length;
       e.comentario_dia = delDia.map(function (x) { return x.comentario; }).filter(Boolean).join(" | ");
       delete e.porFecha;
       return e;

@@ -27,7 +27,10 @@ window.CONFIG = {
  
   // ---- Cómo está armado el Excel ---------------------------------------
   hoja: "Rep.Diario",
-  horasPorTurno: 12,
+  // Horas que vale cada turno (desde diciembre 2026: 11 h, o sea 22 h por día)
+  horasPorTurno: 11,
+  // Días antes de "desde" siguen con 12 h por turno (24 h por día).
+  cambioHoras: { desde: "2026-12-14", antes: 12 },
  
   // Colores: verde desde metaVerde, ámbar desde metaAmbar, rojo por debajo
   metaVerde: 0.70,

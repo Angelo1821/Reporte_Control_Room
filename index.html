@@ -39,7 +39,11 @@
         </div>
         <div class="fc-datebox">
           <label for="fecha">Día del reporte</label>
-          <select id="fecha" class="fc-select"></select>
+          <div class="fc-fecha-fila">
+            <button id="diaAntes" class="fc-dia-btn" type="button" aria-label="Día anterior">‹</button>
+            <input id="fecha" class="fc-select fc-fecha" type="date">
+            <button id="diaDespues" class="fc-dia-btn" type="button" aria-label="Día siguiente">›</button>
+          </div>
         </div>
       </div>
       <p class="fc-lede" id="lede">Abre el Excel para ver los datos.</p>
@@ -114,8 +118,8 @@
 
     <details class="fc-foot">
       <summary>Cómo se calculan los números</summary>
-      <p><b>Disponibilidad mecánica (DM)</b> = horas disponibles ÷ horas del turno (12 h), donde horas disponibles = 12 − horas de parada.</p>
-      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles.</p>
+      <p><b>Disponibilidad mecánica (DM)</b> = horas disponibles ÷ horas del turno, donde horas disponibles = horas del turno − horas de parada. Hasta el 13 de diciembre el turno vale 12 h; desde el 14 vale 11 h (y como máximo se cuentan 11 h de parada por turno).</p>
+      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles. Los turnos marcados en <b>Stand by = Sí</b> (equipo bueno pero sin trabajo programado) no entran en el uso, pero sí en la disponibilidad.</p>
       <p>Para el día, el mes, cada flota y la flota crítica se <b>suman las horas</b> de todos los turnos y equipos que entran, igual que la fila amarilla FLOTA CRÍTICA del Excel. <b>Mes</b> = del día 1 hasta el día elegido.</p>
       <p>Datos de la hoja Rep.Diario del Excel de Control Room. Los equipos de cada flota se definen en config.js.</p>
     </details>

@@ -1,3 +1,4 @@
+
 // =====================================================================
 //  APP: conecta con Microsoft, descarga el Excel y dibuja el dashboard.
 //  No necesitas editar este archivo: todo se configura en config.js
@@ -116,9 +117,10 @@
   }
 
   function selectorFecha() {
-    var s = $("fecha"); s.innerHTML = "";
-    datos.fechas.slice().reverse().forEach(function (f) { var op = el("option", null, fechaTxt(f)); op.value = f; s.appendChild(op); });
-    s.value = fecha;
+    var s = $("fecha"), fs = datos.fechas;
+    s.min = fs[0]; s.max = fs[fs.length - 1]; s.value = fecha;
+    var i = fs.indexOf(fecha);
+    $("diaAntes").disabled = i <= 0; $("diaDespues").disabled = i >= fs.length - 1;
   }
 
   function resumenArriba() {
@@ -216,9 +218,11 @@
       cab.appendChild(bs); c.appendChild(cab);
       c.appendChild(filaBarra("DM", e.dm_dia, e.dm_mtd, color(e.dm_dia)));
       c.appendChild(filaBarra("Uso disp.", e.uso_dia, e.uso_mtd, "var(--uso)"));
-      c.appendChild(el("div", "fc-eq-sub", "Mes: DM " + pct(e.dm_mtd) + " · uso " + pct(e.uso_mtd)));
+      c.appendChild(el("div", "fc-eq-sub", "Mes: DM " + pct(e.dm_mtd) + " · uso " + pct(e.uso_mtd) +
+        (e.standby_mes ? " · stand by: " + e.standby_mes + (e.standby_mes === 1 ? " turno" : " turnos") : "")));
       var chart = el("div", "fc-spark"); c.appendChild(chart);
-      var pie = el("div", "fc-eq-sub", fechaTxt(fecha) + ": DM " + pct(e.dm_dia) + " · uso " + pct(e.uso_dia)); c.appendChild(pie);
+      var pie = el("div", "fc-eq-sub", fechaTxt(fecha) + ": DM " + pct(e.dm_dia) + " · uso " +
+        (e.standby_dia === 2 ? "stand by" : pct(e.uso_dia) + (e.standby_dia ? " (1 turno en stand by)" : ""))); c.appendChild(pie);
       var stop = el("div", "fc-eq-stop");
       if (e.parada_dia > 0) { stop.appendChild(el("b", null, "Parada del día: " + horas(e.parada_dia) + " h. ")); stop.appendChild(document.createTextNode(e.comentario_dia || "Sin comentario")); }
       else stop.textContent = "Sin paradas este día.";
@@ -351,7 +355,16 @@
       .catch(function (e) { estado(e.message || String(e), true); });
     ev.target.value = "";
   });
-  $("fecha").addEventListener("change", function (ev) { fecha = ev.target.value; dibujar(); });
+  // Calendario: si eligen un día sin datos, se usa el día con datos más cercano.
+  function irA(v) {
+    if (!datos || !v) { if (datos) $("fecha").value = fecha; return; }
+    var fs = datos.fechas, elegido = fs[0];
+    fs.forEach(function (f) { if (f <= v) elegido = f; });
+    fecha = elegido; dibujar();
+  }
+  $("fecha").addEventListener("change", function (ev) { irA(ev.target.value); });
+  $("diaAntes").addEventListener("click", function () { var i = datos ? datos.fechas.indexOf(fecha) : -1; if (i > 0) irA(datos.fechas[i - 1]); });
+  $("diaDespues").addEventListener("click", function () { var i = datos ? datos.fechas.indexOf(fecha) : -1; if (i >= 0 && i < datos.fechas.length - 1) irA(datos.fechas[i + 1]); });
   $("grupoTendencia").addEventListener("change", function (ev) { grupoTendencia = ev.target.value; tendencia(); });
   $("cerrarDetalle").addEventListener("click", function () { grupoAbierto = null; tarjetasGrupo(); detalleGrupo(); });
   document.querySelectorAll("[data-rank]").forEach(function (b) {

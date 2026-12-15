@@ -134,3 +134,11 @@ body { padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); -webkit-
 .fc-foot p { margin: 8px 0 0; line-height: 1.5; }
 .fc-foot b { color: var(--fg); }
 @media (prefers-reduced-motion: reduce) { .fc-fill, .fc-ring circle.arco { transition: none; } }
+
+/* Calendario del día del reporte */
+.fc-fecha-fila { display: flex; align-items: center; gap: 6px; }
+.fc-fecha { background-image: none; padding: 8px 10px; color-scheme: dark; min-width: 150px; }
+.fc-fecha::-webkit-calendar-picker-indicator { filter: invert(.8); cursor: pointer; }
+.fc-dia-btn { font: inherit; font-size: 20px; line-height: 1; width: 38px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+  background: rgba(0,0,0,.25); color: var(--fg); cursor: pointer; }
+.fc-dia-btn:disabled { opacity: .35; cursor: default; }
