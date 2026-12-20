@@ -1,4 +1,3 @@
-
 // =====================================================================
 //  APP: conecta con Microsoft, descarga el Excel y dibuja el dashboard.
 //  No necesitas editar este archivo: todo se configura en config.js
@@ -219,10 +218,10 @@
       c.appendChild(filaBarra("DM", e.dm_dia, e.dm_mtd, color(e.dm_dia)));
       c.appendChild(filaBarra("Uso disp.", e.uso_dia, e.uso_mtd, "var(--uso)"));
       c.appendChild(el("div", "fc-eq-sub", "Mes: DM " + pct(e.dm_mtd) + " · uso " + pct(e.uso_mtd) +
-        (e.standby_mes ? " · stand by: " + e.standby_mes + (e.standby_mes === 1 ? " turno" : " turnos") : "")));
+        (e.standby_mes > 0 ? " · stand by: " + horas(e.standby_mes) + " h" : "")));
       var chart = el("div", "fc-spark"); c.appendChild(chart);
       var pie = el("div", "fc-eq-sub", fechaTxt(fecha) + ": DM " + pct(e.dm_dia) + " · uso " +
-        (e.standby_dia === 2 ? "stand by" : pct(e.uso_dia) + (e.standby_dia ? " (1 turno en stand by)" : ""))); c.appendChild(pie);
+        (e.uso_dia == null && e.standby_dia > 0 ? "stand by" : pct(e.uso_dia) + (e.standby_dia > 0 ? " (stand by " + horas(e.standby_dia) + " h)" : ""))); c.appendChild(pie);
       var stop = el("div", "fc-eq-stop");
       if (e.parada_dia > 0) { stop.appendChild(el("b", null, "Parada del día: " + horas(e.parada_dia) + " h. ")); stop.appendChild(document.createTextNode(e.comentario_dia || "Sin comentario")); }
       else stop.textContent = "Sin paradas este día.";

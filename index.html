@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Flota">
-  <link rel="stylesheet" href="estilos.css?v=4">
+  <link rel="stylesheet" href="estilos.css?v=7">
 </head>
 <body>
   <div class="fc">
@@ -118,17 +118,17 @@
 
     <details class="fc-foot">
       <summary>Cómo se calculan los números</summary>
-      <p><b>Disponibilidad mecánica (DM)</b> = horas disponibles ÷ horas del turno, donde horas disponibles = horas del turno − horas de parada. Hasta el 13 de diciembre el turno vale 12 h; desde el 14 vale 11 h (y como máximo se cuentan 11 h de parada por turno).</p>
-      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles. Los turnos marcados en <b>Stand by = Sí</b> (equipo bueno pero sin trabajo programado) no entran en el uso, pero sí en la disponibilidad.</p>
+      <p><b>Disponibilidad mecánica (DM)</b> = (horas programadas − revisión operacional − horas de parada) ÷ horas programadas. Cada turno tiene 12 h programadas; desde el 14 de diciembre se descuenta 1 h por turno de revisión operacional, así que un equipo sin paradas tiene 11 ÷ 12 = 91.7%.</p>
+      <p><b>Uso de lo disponible</b> = horas operadas ÷ horas disponibles. Cuando un turno está en <b>Stand by = Sí</b> (equipo bueno pero de reserva), las horas entre <b>Stand by inicio</b> y <b>Stand by fin</b> se restan de las horas disponibles para el uso, pero sí cuentan en la disponibilidad.</p>
       <p>Para el día, el mes, cada flota y la flota crítica se <b>suman las horas</b> de todos los turnos y equipos que entran, igual que la fila amarilla FLOTA CRÍTICA del Excel. <b>Mes</b> = del día 1 hasta el día elegido.</p>
       <p>Datos de la hoja Rep.Diario del Excel de Control Room. Los equipos de cada flota se definen en config.js.</p>
     </details>
   </div>
 
-  <script src="config.js?v=4"></script>
+  <script src="config.js?v=7"></script>
   <script src="libs/xlsx.full.min.js"></script>
   <script src="libs/msal-browser.min.js"></script>
-  <script src="calculo.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="calculo.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

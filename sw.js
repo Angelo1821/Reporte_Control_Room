@@ -1,7 +1,7 @@
 // Service worker: guarda la página para que abra rápido y funcione sin señal.
 // Siempre intenta traer la versión nueva primero; si no hay internet, usa la guardada.
 // Nunca guarda los datos de Microsoft (solo los archivos de la página).
-var CACHE = "flota-v3";
+var CACHE = "flota-v4";
 var ARCHIVOS = ["./", "index.html", "estilos.css", "config.js", "calculo.js", "app.js", "manifest.json",
   "libs/xlsx.full.min.js", "libs/msal-browser.min.js", "iconos/icono-192.png", "iconos/icono-512.png"];
 
